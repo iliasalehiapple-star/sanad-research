@@ -5,3 +5,7 @@ test('all terms can be separated',()=>assert.equal(S.search([{id:'a',title:'Test
 test('exact phrase is not all-term search',()=>assert.equal(S.search([{id:'a',title:'Test',text:'اصل در بحث عملی'}],'اصل عملی').length,0));
 test('blank query has no hits',()=>assert.deepEqual(S.search([],'   '),[]));
 test('csv quotes escaped',()=>assert.ok(S.csv([{title:'A"B',line:1,text:'x'}]).includes('"A""B"')));
+test('CSV export neutralizes formula-like values',()=>assert.ok(S.csv([{title:'=SUM(A1)',line:1,text:'x'}]).includes("'=SUM(A1)")));
+test('backup parser accepts legitimate documents and notes',()=>{const v={docs:[{id:'a',title:'Title',reference:'',text:'Book'}],notes:[{id:'a',noteId:'n',title:'Title',reference:'',line:1,text:'Book',note:'Note'}]};assert.deepEqual(S.parseBackup(JSON.stringify(v)),v);});
+test('backup parser rejects incompatible file',()=>assert.throws(()=>S.parseBackup('{"docs":[{}],"notes":[]}')));
+test('backup parser rejects duplicate document IDs',()=>{const d={id:'a',title:'Title',reference:'',text:'Book'};assert.throws(()=>S.parseBackup(JSON.stringify({docs:[d,d],notes:[]})));});
